@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-label {
+            display: block;
+            padding: 15px;
+            background: #f5f5f5;
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .file-label:hover {
+            background: #f0f0ff;
+            border-color: #764ba2;
+        }
+
+        .file-name {
+            display: block;
+            margin-top: 10px;
+            color: #666;
+            font-size: 13px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .results {
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .score-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .score-number {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .score-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .message {
+            background: #f0f0ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .skills-section,
+        .suggestions-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag {
+            background: #e8f0ff;
+            color: #667eea;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .suggestions-list {
+            list-style: none;
+        }
+
+        .suggestions-list li {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #f9f9f9;
+            border-left: 3px solid #764ba2;
+            border-radius: 4px;
+            color: #555;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        .error {
+            background: #ffe8e8;
+            border-left: 4px solid #e74c3c;
+            color: #c0392b;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .score-number {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 Resume Analyzer</h1>
+        <p class="subtitle">Upload your resume PDF for instant analysis</p>
+
+        <div class="error" id="errorMessage"></div>
+
+        <div class="upload-section">
+            <div class="file-input-wrapper">
+                <input type="file" id="fileInput" accept=".pdf" />
+                <label for="fileInput" class="file-label">
+                    <span id="fileLabel">📁 Click to upload or drag & drop</span>
+                    <span class="file-name" id="fileName"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" id="analyzeBtn" disabled>Analyze Resume</button>
+            <button class="btn-secondary" id="clearBtn">Clear</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div class="loading-text">Analyzing your resume...</div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="score-section">
+                <div class="score-label">Resume Score</div>
+                <div class="score-number" id="scoreValue">--</div>
+                <div class="score-label">out of 100</div>
+            </div>
+
+            <div class="message" id="message"></div>
+
+            <div class="skills-section" id="skillsSection">
+                <div class="section-title">🎯 Detected Skills</div>
+                <div class="skills-list" id="skillsList"></div>
+            </div>
+
+            <div class="suggestions-section" id="suggestionsSection">
+                <div class="section-title">💡 Suggestions</div>
+                <ul class="suggestions-list" id="suggestionsList"></ul>
+            </div>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+            Upload a resume to get started
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api/v1/resumes/analyze';
+        
+        const fileInput = document.getElementById('fileInput');
+        const fileLabel = document.getElementById('fileLabel');
+        const fileName = document.getElementById('fileName');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const loading = document.getElementById('loading');
+        const results = document.getElementById('results');
+        const emptyState = document.getElementById('emptyState');
+        const errorMsg = document.getElementById('errorMessage');
+        
+        let selectedFile = null;
+
+        // File input handling
+        fileInput.addEventListener('change', (e) => {
+            selectedFile = e.target.files[0];
+            updateFileDisplay();
+            analyzeBtn.disabled = !selectedFile;
+        });
+
+        // Drag and drop
+        const fileLabel_el = document.querySelector('.file-label');
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileLabel_el.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fileLabel_el.addEventListener(eventName, () => {
+                fileLabel_el.style.background = '#f0f0ff';
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            fileLabel_el.addEventListener(eventName, () => {
+                fileLabel_el.style.background = '#f5f5f5';
+            });
+        });
+
+        fileLabel_el.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            fileInput.files = files;
+            selectedFile = files[0];
+            updateFileDisplay();
+            analyzeBtn.disabled = !selectedFile;
+        });
+
+        function updateFileDisplay() {
+            if (selectedFile) {
+                fileName.textContent = `Selected: ${selectedFile.name}`;
+                fileLabel.textContent = '✓ File selected';
+            } else {
+                fileName.textContent = '';
+                fileLabel.textContent = '📁 Click to upload or drag & drop';
+            }
+        }
+
+        // Analyze button
+        analyzeBtn.addEventListener('click', analyzeResume);
+
+        async function analyzeResume() {
+            if (!selectedFile) return;
+
+            errorMsg.style.display = 'none';
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            emptyState.style.display = 'none';
+            analyzeBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || `HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                displayResults(data);
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                loading.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        }
+
+        function displayResults(data) {
+            document.getElementById('scoreValue').textContent = data.score;
+            document.getElementById('message').textContent = data.message;
+
+            // Skills
+            const skillsList = document.getElementById('skillsList');
+            if (data.skills && data.skills.length > 0) {
+                skillsList.innerHTML = data.skills
+                    .map(skill => `<div class="skill-tag">${skill}</div>`)
+                    .join('');
+            } else {
+                skillsList.innerHTML = '<div class="empty-state">No skills detected</div>';
+            }
+
+            // Suggestions
+            const suggestionsList = document.getElementById('suggestionsList');
+            if (data.suggestions && data.suggestions.length > 0) {
+                suggestionsList.innerHTML = data.suggestions
+                    .map(suggestion => `<li>${suggestion}</li>`)
+                    .join('');
+            } else {
+                suggestionsList.innerHTML = '<li>Great job! No major suggestions.</li>';
+            }
+
+            results.style.display = 'block';
+        }
+
+        function showError(message) {
+            errorMsg.textContent = `Error: ${message}`;
+            errorMsg.style.display = 'block';
+            emptyState.style.display = 'block';
+        }
+
+        // Clear button
+        clearBtn.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            updateFileDisplay();
+            analyzeBtn.disabled = true;
+            results.style.display = 'none';
+            emptyState.style.display = 'block';
+            errorMsg.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
